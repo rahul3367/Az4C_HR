@@ -112,6 +112,25 @@ Push your work to a public GitHub repository, then use the submit link in your i
 repository link and the video link before the deadline.
 
 ## Your notes
+### How to run (Windows)
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python data/generate.py --me your.email@example.com
+ollama pull llama3.2
+python -m pytest
+python evaluate.py
+python compare.py my_questions.json
+```
+The first run downloads the search models. Set `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` to use another model. `RETRIEVER=bm25` switches to keyword search.
 
-_Replace this with: how to run your assistant, what was hard and how you solved it, what you would improve with more
-time, and how you used AI tools._
+### What was hard
+- Keyword search failed on reworded questions, so I switched to embeddings.
+- The model sometimes returned a bad section number, such as `2` for `6.2`; the code now recovers it.
+
+### What I would improve
+Calculated amounts, exceptions, and two-part questions.
+
+### How I used AI
+Claude wrote the code, drafted the test questions and drafted these notes. I set up the project, ran the tests and comparisons, and reported the failures for fixing.
