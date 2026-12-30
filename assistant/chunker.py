@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass
 
 HEADING = re.compile(r"^### (\d+\.\d+|[A-Z]\.\d+) (.+)$")
-
+CHAPTER = re.compile(r"^## (\d+)\. (.+)$")
 
 @dataclass
 class Section:
@@ -32,6 +32,10 @@ def split_sections(handbook: str) -> list[Section]:
             sections.append(current)
         elif line.startswith("#"):
             chapter, current = line.lstrip("# "), None
+            intro = CHAPTER.match(line)
+            if intro:
+                current = Section(intro[1], intro[2], chapter, "")
+                sections.append(current)
         elif current:
             current.text += line + "\n"
     return sections

@@ -4,6 +4,10 @@ from __future__ import annotations
 import json
 import os
 import re
+
+import logging
+from .dense import DenseIndex
+
 from functools import lru_cache
 from pathlib import Path
 
@@ -42,7 +46,14 @@ def load_handbook() -> str:
 
 @lru_cache(maxsize=1)
 def get_index() -> Index:
-    return Index(split_sections(load_handbook()))
+    """Hybrid search by default; set RETRIEVER=bm25 for keywords only."""
+    sections = split_sections(load_handbook())
+    if os.environ.get("RETRIEVER") != "bm25":
+        try:
+            return DenseIndex(sections)
+        except Exception as error:  # library missing or model download failed
+            logging.warning("Hybrid search unavailable, using BM25: %s", error)
+    return Index(sections)
 
 
 def numbers_in(text: str) -> set[str]:
