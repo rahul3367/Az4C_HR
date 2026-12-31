@@ -2,16 +2,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
-
-import logging
-from .dense import DenseIndex
-
 from functools import lru_cache
 from pathlib import Path
 
 from .chunker import Section, split_sections
+from .dense import DenseIndex
 from .extract import best_line
 from .llm import chat
 from .retriever import Index
@@ -47,13 +45,13 @@ def load_handbook() -> str:
 
 @lru_cache(maxsize=1)
 def get_index() -> Index:
-    """Hybrid search by default; set RETRIEVER=bm25 for keywords only."""
+    """Embedding search by default; set RETRIEVER=bm25 for keywords only."""
     sections = split_sections(load_handbook())
     if os.environ.get("RETRIEVER") != "bm25":
         try:
             return DenseIndex(sections)
         except Exception as error:  # library missing or model download failed
-            logging.warning("Hybrid search unavailable, using BM25: %s", error)
+            logging.warning("Embedding search unavailable, using BM25: %s", error)
     return Index(sections)
 
 
@@ -80,8 +78,9 @@ def ask_model(question: str, sections: list[Section]) -> dict:
 
 def find_section(cited: str, text: str, sections: list[Section]) -> Section | None:
     """The cited section. If the citation is garbled, the best-ranked section holding the answer's numbers."""
+    number = re.search(r"[A-Z]\.\d+|\d+\.\d+", cited)  # also reads "[6.2]" or "Section 6.2"
     for section in sections:
-        if cited.split(" ")[0] == section.number:
+        if number and number[0] == section.number:
             return section
     numbers = numbers_in(text)
     if not numbers:

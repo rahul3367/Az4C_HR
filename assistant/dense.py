@@ -1,4 +1,4 @@
-"""Hybrid search: BM25 + embeddings, merged, then reranked by a cross-encoder."""
+"""Embedding search for the app; hybrid search and reranking for compare.py."""
 from functools import lru_cache
 
 import numpy as np
